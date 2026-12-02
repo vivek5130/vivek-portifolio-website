@@ -2096,9 +2096,11 @@ kbd {
   font-size: 0.95rem;
 }
 
+/* Columns size to their content so a date range like "May '25 – Oct '26" stays on one line */
 .company__meta {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
   gap: 12px;
   margin-top: 20px;
   padding-top: 18px;
@@ -2112,6 +2114,7 @@ kbd {
 .company__meta dd {
   font-size: 0.9rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .company__meta .live-dot {
