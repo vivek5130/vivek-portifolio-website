@@ -5,8 +5,8 @@ import { VOICE_EVENT } from "@/lib/audio";
 import { Icon } from "../ui/Icon";
 import { DEFAULT_PRESET, PRESETS, type PresetId } from "./ambientPresets";
 
-const VOLUME = 0.09;
-const DUCKED = 0.025; // while the read-aloud voice is speaking
+const VOLUME = 0.24;
+const DUCKED = 0.07; // while the About narration is playing
 const STORAGE_KEY = "ambient-track";
 
 /** Owns the audio context and the currently playing preset; switching crossfades between presets. */

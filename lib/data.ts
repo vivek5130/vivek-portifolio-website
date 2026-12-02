@@ -66,15 +66,18 @@ export const experience = {
   context: "AI-first CRM platform for retail brands",
   /** First day at the company (internship start). */
   start: "2025-05-01",
-  period: "May 2025 — Present",
-  /** Current role, used in short intros. */
+  /** Day after the last working day (31 Oct 2026); omit while still employed. */
+  end: "2026-11-01" as string | undefined,
+  period: "May 2025 — Oct 2026",
+  /** Most recent role, used in short intros. */
   role: "Software Development Engineer",
   roles: [
     {
       title: "Software Development Engineer",
       type: "Full-time",
       start: "2025-08-01",
-      period: "Aug 2025 — Present",
+      end: "2026-11-01",
+      period: "Aug 2025 — Oct 2026",
       focus: "Conversational AI, AI-powered CRM features, Meta integrations and backend engineering.",
       highlights: [
         {

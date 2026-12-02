@@ -59,9 +59,10 @@ function matchQuestion(text: string) {
   return best;
 }
 
-function yearsMonthsSince(iso: string) {
+/** "1y 6m"-style length from `iso` to `endIso` (today when omitted). */
+function yearsMonthsSince(iso: string, endIso?: string) {
   const start = new Date(iso);
-  const now = new Date();
+  const now = endIso ? new Date(endIso) : new Date();
   const months = (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth();
   const y = Math.floor(months / 12);
   const m = months % 12;
@@ -209,7 +210,7 @@ const COMMANDS: Command[] = [
           [s("──────────────", "dim")],
           [s("role     ", "orange"), s(profile.role)],
           [s("work     ", "orange"), s(`SDE @ ${experience.company}`)],
-          [s("uptime   ", "orange"), s(`${yearsMonthsSince(experience.start)} in industry`)],
+          [s("uptime   ", "orange"), s(`${yearsMonthsSince(experience.start, experience.end)} in industry`)],
           [s("location ", "orange"), s(profile.location)],
           [s("stack    ", "orange"), s("TS · Python · LangChain · AWS")],
           [s("status   ", "orange"), s("open to full-time roles", "ok")],

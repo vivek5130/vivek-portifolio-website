@@ -51,9 +51,9 @@ export function About() {
           </Reveal>
           <Reveal delay={0.14}>
             <p className="body-copy">
-              Since May 2025 I&apos;ve been working at <strong>{experience.company}</strong>, an AI-first CRM for retail brands. I build the <strong>backend services, AI agents and
-              automation</strong> behind it — conversational AI that resolves customer queries, reports generated from plain-English questions, and messaging and
-              marketing workflows across WhatsApp, Instagram and email.
+              From May 2025 to October 2026 I worked at <strong>{experience.company}</strong>, an AI-first CRM for retail brands, building the <strong>backend services, AI
+              agents and automation</strong> behind it — conversational AI that resolves customer queries, reports generated from plain-English questions, and messaging
+              and marketing workflows across WhatsApp, Instagram and email.
             </p>
           </Reveal>
           <Reveal delay={0.2}>

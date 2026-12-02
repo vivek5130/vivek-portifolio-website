@@ -98,13 +98,14 @@ export function Experience() {
               <p className="company__context">{experience.context}</p>
               <dl className="company__meta">
                 <div>
-                  <dt className="mono dim">since</dt>
-                  <dd>May 2025</dd>
+                  <dt className="mono dim">{experience.end ? "dates" : "since"}</dt>
+                  {/* Short years ("May '25 – Oct '26") keep the range on one line in this narrow column. */}
+                  <dd>{experience.end ? experience.period.replace(" — ", " – ").replace(/ 20(\d\d)/g, " '$1") : experience.period.split(" — ")[0]}</dd>
                 </div>
                 <div>
                   <dt className="mono dim">tenure</dt>
                   <dd suppressHydrationWarning>
-                    <span className="live-dot" aria-hidden="true" /> {duration(experience.start)}
+                    {!experience.end && <span className="live-dot" aria-hidden="true" />} {duration(experience.start, experience.end)}
                   </dd>
                 </div>
                 <div>
@@ -134,7 +135,7 @@ export function Experience() {
         </aside>
 
         <ol className="tl">
-          <RoleCard role={current} isCurrent />
+          <RoleCard role={current} isCurrent={!current.end} />
           {earlier.map((role) => (
             <Fragment key={role.title}>
               <li className="tl__milestone" aria-label={`Converted to full-time, ${current.period.split(" — ")[0]}`}>
