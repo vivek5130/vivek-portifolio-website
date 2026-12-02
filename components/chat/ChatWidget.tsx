@@ -26,6 +26,8 @@ export function ChatWidget() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [seen, setSeen] = useState(false);
+  // The launcher stays out of the hero and appears once the visitor scrolls a little.
+  const [pastHero, setPastHero] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -130,6 +132,28 @@ export function ChatWidget() {
     }
   };
 
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      setPastHero(window.scrollY > window.innerHeight * 0.6);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  // An open chat keeps its button, even back at the top.
+  const showLauncher = pastHero || open;
+
   return (
     <div className="chat">
       <AnimatePresence>
@@ -219,9 +243,12 @@ export function ChatWidget() {
         }}
         aria-expanded={open}
         aria-label={open ? "Close chat" : "Open chat with Vivek's AI assistant"}
+        aria-hidden={!showLauncher}
+        tabIndex={showLauncher ? 0 : -1}
+        style={{ pointerEvents: showLauncher ? "auto" : "none" }}
         initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 1.8, duration: 0.5, ease }}
+        animate={showLauncher ? { scale: 1, opacity: 1, y: 0 } : { scale: 0.6, opacity: 0, y: 16 }}
+        transition={{ duration: 0.35, ease }}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
       >

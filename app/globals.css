@@ -3796,12 +3796,36 @@ kbd {
     display: none;
   }
 
+  /* Phones: pin the menu to the screen (under the header, 16px from both edges) so it never spills off */
   .ambient-menu {
-    width: min(280px, calc(100vw - 32px));
+    position: fixed;
+    top: 72px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-height: calc(100svh - 90px);
+    overflow-y: auto;
   }
 
   .read-aloud__btn {
-    padding: 0 10px;
+    padding: 0 12px 0 10px;
+  }
+
+  /* Phones: Listen controls get their own row under the photo and name, aligned with the text */
+  .about__profile {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  /* Name and role keep the space beside the photo instead of wrapping under it */
+  .about__avatar + div {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .read-aloud {
+    flex-basis: 100%;
+    margin-left: calc(72px + 18px);
   }
 }
 
@@ -4660,16 +4684,88 @@ kbd {
     display: none;
   }
 
+  /*
+   * Phones: three zones filling the screen.
+   *   top    – status badge, right under the header
+   *   middle – name, description, buttons (centred by the auto margins around them)
+   *   bottom – social icons, stats and skills slider, grouped tightly and pinned to the bottom
+   * The wrapper elements become "display: contents" so their children can be ordered freely.
+   */
   .hero {
-    padding-top: 86px;
+    min-height: 100svh;
+    justify-content: flex-start;
+    padding-top: 84px;
     padding-bottom: 20px;
+  }
+
+  .hero__intro,
+  .hero__details,
+  .hero__actions {
+    display: contents;
+  }
+
+  .hero__badge {
+    order: 1;
+    margin: 4px 0 18px;
+  }
+
+  .hero__name {
+    order: 2;
+    margin-top: auto;
+  }
+
+  .hero__details > :first-child {
+    order: 3;
+  }
+
+  .hero__cta {
+    order: 4;
+    margin-top: 30px;
+  }
+
+  .hero__socials {
+    order: 5;
+    margin-top: auto;
+    padding-top: 28px;
+  }
+
+  .hero__metrics {
+    order: 6;
+  }
+
+  .marquee {
+    order: 7;
+  }
+
+  /* Compact single-line status badge */
+  .hero__badge {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 5px 11px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .hero__badge-open,
+  .hero__badge-work {
+    gap: 6px;
+  }
+
+  .hero__badge-logo {
+    width: 15px;
+    height: 15px;
+  }
+
+  .hero__badge-sep {
+    height: 11px;
   }
 
   /* ==========================================================================
      MOBILE (max-width: 760px): "GANATHE VIVEK" TYPOGRAPHY & SIZING
      ========================================================================== */
+  /* Top margin "auto" centres the name, description and buttons between the badge and the bottom group */
   .hero__name {
-    margin: 10px 0 8px;
+    margin: auto 0 10px;
     font-size: clamp(2.2rem, 10vw, 3rem);
   }
 
@@ -4686,21 +4782,46 @@ kbd {
 
 
 
+  /* Two compact buttons side by side instead of full-width bars */
   .hero__cta {
-    flex-direction: column;
-    align-items: stretch;
-    width: min(100%, 320px);
+    flex-wrap: nowrap;
     gap: 10px;
+    width: 100%;
   }
 
   .hero-btn {
-    min-height: 48px;
-    font-size: 0.94rem;
+    flex: 1 1 0;
+    max-width: 158px;
+    min-height: 40px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 0.8rem;
+    border-radius: 9px;
+  }
+
+  .hero-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Extra room so the social icons sit a little lower, apart from the buttons */
+  .hero__actions {
+    gap: 26px;
+  }
+
+  .hero-social {
+    width: 40px;
+    height: 40px;
   }
 
   .hero__metrics {
-    margin-top: 22px;
+    margin-top: 16px;
+    padding-top: 14px;
     padding-left: 0;
+  }
+
+  .hero .marquee {
+    margin-top: 14px;
   }
 
   .metric {
@@ -4708,11 +4829,11 @@ kbd {
   }
 
   .metric__value {
-    font-size: clamp(1.45rem, 7vw, 1.9rem);
+    font-size: clamp(1.25rem, 6vw, 1.6rem);
   }
 
   .metric__label {
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     letter-spacing: 0.04em;
   }
 
@@ -4878,5 +4999,22 @@ kbd {
 
   .grain {
     animation: none;
+  }
+}
+/* Very small phones: let the hero badge wrap and tighten the two buttons */
+@media (max-width: 360px) {
+  .hero__badge {
+    flex-wrap: wrap;
+    justify-content: center;
+    white-space: normal;
+  }
+
+  .hero__badge-sep {
+    display: none;
+  }
+
+  .hero-btn {
+    padding: 0 8px;
+    font-size: 0.8rem;
   }
 }
