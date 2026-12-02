@@ -5,8 +5,8 @@ import { VOICE_EVENT } from "@/lib/audio";
 import { Icon } from "../ui/Icon";
 import { DEFAULT_PRESET, PRESETS, type PresetId } from "./ambientPresets";
 
-const VOLUME = 0.24;
-const DUCKED = 0.07; // while the About narration is playing
+const VOLUME = 0.6;
+const DUCKED = 0.15; // while the About narration is playing
 const STORAGE_KEY = "ambient-track";
 
 /** Owns the audio context and the currently playing preset; switching crossfades between presets. */
@@ -17,7 +17,14 @@ class AmbientEngine {
 
   constructor() {
     this.master.gain.value = VOLUME;
-    this.master.connect(this.ctx.destination);
+    // Limiter: catches the loudest peaks so the higher volume never distorts.
+    const limiter = this.ctx.createDynamicsCompressor();
+    limiter.threshold.value = -6;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.25;
+    this.master.connect(limiter).connect(this.ctx.destination);
   }
 
   async play(id: PresetId) {
