@@ -259,36 +259,78 @@ const rain: Preset = {
   },
 };
 
+// C major pentatonic across two octaves: any of these notes sound good together, so a random melody never clashes.
+const FOCUS_SCALE = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
+// Gentle background chords under the melody: Cadd9 → Am7 → Fmaj7 → Gsus2.
+const FOCUS_PADS = [
+  [48, 55, 62, 64],
+  [45, 52, 55, 60],
+  [41, 48, 52, 57],
+  [43, 50, 55, 57],
+];
+
 const focus: Preset = {
   id: "focus",
   name: "Deep Focus",
-  note: "Low, steady drone",
+  note: "Soft piano over a calm pad",
   start(ctx, out) {
     const g = bus(ctx, out);
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 600;
-    filter.connect(g);
-    // Slightly different pitches left and right give a slow, gentle pulse in headphones.
-    const voices = [
-      { f: 110, pan: -0.6, level: 0.06 },
-      { f: 116, pan: 0.6, level: 0.06 },
-      { f: 165, pan: 0, level: 0.025 },
-      { f: 220, pan: 0, level: 0.012 },
-    ].map(({ f, pan, level }) => {
-      const osc = ctx.createOscillator();
-      const p = ctx.createStereoPanner();
-      const a = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = f;
-      p.pan.value = pan;
-      a.gain.value = level;
-      osc.connect(a).connect(p).connect(filter);
-      osc.start();
-      return osc;
-    });
-    const breathe = lfo(ctx, 0.04, 150, filter.frequency);
-    return () => fadeAndStop(ctx, g, () => [...voices, breathe].forEach((s) => s.stop()));
+
+    // Melody: soft, bell-like piano notes with a gentle echo.
+    const keys = ctx.createBiquadFilter();
+    keys.type = "lowpass";
+    keys.frequency.value = 3200;
+    keys.connect(g);
+    echo(ctx, keys, g, 0.55, 0.4, 0.35);
+
+    // Background pad, kept quiet and warm so the melody sits on top.
+    const pad = ctx.createBiquadFilter();
+    pad.type = "lowpass";
+    pad.frequency.value = 900;
+    pad.connect(g);
+
+    const note = (midi: number, level: number) => {
+      const now = ctx.currentTime;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, now);
+      env.gain.linearRampToValueAtTime(level, now + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+      env.connect(keys);
+      // Fundamental plus soft overtones gives a warm, piano-like tone.
+      for (const [mult, amp] of [[1, 1], [2, 0.22], [3, 0.06]] as const) {
+        const osc = ctx.createOscillator();
+        const a = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = hz(midi) * mult;
+        a.gain.value = amp;
+        osc.connect(a).connect(env);
+        osc.start(now);
+        osc.stop(now + 3.3);
+      }
+    };
+
+    // Wander through the scale in small steps (like a hand on a keyboard), at an unhurried pace.
+    let step = 4;
+    let timer = 0;
+    const play = () => {
+      step = Math.max(0, Math.min(FOCUS_SCALE.length - 1, step + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));
+      note(FOCUS_SCALE[step], 0.11);
+      // Now and then, a soft lower note an octave down for depth.
+      if (Math.random() < 0.25) note(FOCUS_SCALE[step] - 12, 0.06);
+      timer = window.setTimeout(play, 1100 + Math.random() * 1300);
+    };
+    timer = window.setTimeout(play, 600);
+
+    let chord = 0;
+    const nextPad = () => padChord(ctx, FOCUS_PADS[chord++ % FOCUS_PADS.length], pad, 14, 0.035);
+    nextPad();
+    const padTimer = window.setInterval(nextPad, 10000);
+
+    return () =>
+      fadeAndStop(ctx, g, () => {
+        window.clearTimeout(timer);
+        window.clearInterval(padTimer);
+      });
   },
 };
 

@@ -4938,6 +4938,18 @@ kbd {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Phones: the quote runs the full screen width, with no side margin, accent bar or indent */
+  .quote {
+    width: 100%;
+  }
+
+  .quote figure {
+    max-width: none;
+    padding: 0;
+    border-left: 0;
+    text-align: center;
+  }
+
   .quote__text p {
     font-size: 1.08rem;
   }
